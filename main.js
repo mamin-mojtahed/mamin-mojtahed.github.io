@@ -101,9 +101,10 @@ function setupProjectImageViewer() {
 	overlay.setAttribute("role", "dialog");
 	overlay.setAttribute("aria-modal", "true");
 	overlay.setAttribute("aria-label", "Expanded project image");
+	overlay.setAttribute("tabindex", "-1");
 	overlay.innerHTML = `
 		<button class="lightbox-control lightbox-close" type="button" aria-label="Close expanded image">
-			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+			<i class="fa-solid fa-compress" aria-hidden="true"></i>
 		</button>
 		<button class="lightbox-control lightbox-previous" type="button" aria-label="Previous project image">
 			<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
@@ -138,7 +139,7 @@ function setupProjectImageViewer() {
 		if (!mediaWidth) return;
 		const isMobile = window.matchMedia("(max-width: 760px)").matches;
 		const availableWidth = window.innerWidth - (isMobile ? 5 : 6) * 16;
-		const availableHeight = window.innerHeight - (isMobile ? 7 : 6) * 16 - lightboxCaption.offsetHeight - 12;
+		const availableHeight = window.innerHeight - (isMobile ? 7 : 6) * 16;
 		const thumbnailRatio = 16 / 9;
 		const scale = Math.min(
 			availableWidth / mediaWidth,
@@ -147,7 +148,7 @@ function setupProjectImageViewer() {
 		media.style.width = `${mediaWidth * scale}px`;
 		media.style.height = `${(mediaWidth / thumbnailRatio) * scale}px`;
 		const mediaBox = media.getBoundingClientRect();
-		lightboxCaption.style.top = `${mediaBox.bottom + 12}px`;
+		lightboxCaption.style.top = `${mediaBox.bottom - lightboxCaption.offsetHeight - 20}px`;
 	};
 	lightboxImage.addEventListener("load", fitLightboxMedia);
 	lightboxVideo.addEventListener("loadedmetadata", fitLightboxMedia);
@@ -215,7 +216,7 @@ function setupProjectImageViewer() {
 		showImage(getImages().indexOf(image));
 		overlay.classList.add("is-open");
 		document.body.classList.add("lightbox-open");
-		closeButton.focus();
+		overlay.focus({ preventScroll: true });
 	};
 
 	projects.forEach((project) => {
@@ -309,7 +310,7 @@ function renderTabs(currentPage) {
 				return `
 					<a
 						class="bookmark${isActive ? " active" : ""}"
-						href="${pageKey === "home" ? '/' : `/${pageKey}`}"
+						href="${pageKey === "home" ? '/' : `/${pageKey}/`}"
 						data-index="${index}"
 						data-page="${pageKey}"
 						style="--bookmark-index:${index};"
@@ -322,6 +323,7 @@ function renderTabs(currentPage) {
 	`;
 
 	const bookmarks = [...tabsRoot.querySelectorAll(".bookmark")];
+	const supportsHover = window.matchMedia("(hover: hover)").matches;
 
 	const clearHoverState = () => {
 		tabsRoot.classList.remove("has-hover");
@@ -343,7 +345,21 @@ function renderTabs(currentPage) {
 		const hoveredIndex = Number(bookmark.dataset.index);
 		bookmark.addEventListener("mouseenter", () => applyHoverState(hoveredIndex));
 		bookmark.addEventListener("focus", () => applyHoverState(hoveredIndex));
+		bookmark.addEventListener("click", () => {
+			if (supportsHover) {
+				sessionStorage.setItem("clicked-bookmark-page", bookmark.dataset.page);
+			} else {
+				sessionStorage.removeItem("clicked-bookmark-page");
+			}
+		});
 	});
+
+	const clickedPage = sessionStorage.getItem("clicked-bookmark-page");
+	sessionStorage.removeItem("clicked-bookmark-page");
+	if (supportsHover && clickedPage === currentPage) {
+		const clickedBookmark = bookmarks.find((bookmark) => bookmark.dataset.page === clickedPage);
+		if (clickedBookmark) applyHoverState(Number(clickedBookmark.dataset.index));
+	}
 
 	tabsRoot.addEventListener("mouseleave", clearHoverState);
 	tabsRoot.addEventListener("focusout", (event) => {

@@ -208,6 +208,7 @@ body.lightbox-open {
   justify-items: center;
   justify-content: center;
   padding: 3rem;
+  outline: none;
   background: rgba(38, 24, 12, 0.88);
   opacity: 0;
   pointer-events: none;
@@ -217,21 +218,28 @@ body.lightbox-open {
 .lightbox-caption {
   position: absolute;
   left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
+  align-items: baseline;
+  gap: 0.65rem;
   color: antiquewhite;
-  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
   transform: translateX(-50%);
 }
 
 .lightbox-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: inherit;
   font-size: 1.25rem;
 }
 
 .lightbox-counter {
+  flex: 0 0 auto;
   color: inherit;
   font-size: 0.95rem;
 }
@@ -281,8 +289,8 @@ body.lightbox-open {
 
 .lightbox-close {
   position: absolute;
-  top: 1.25rem;
-  right: 1.5rem;
+  top: 1.5rem;
+  right: 1.25rem;
 }
 
 .lightbox-previous {
@@ -609,6 +617,10 @@ footer p {
   }
 
   .lightbox-next {
+    right: 0.5rem;
+  }
+
+  .lightbox-close {
     right: 0.5rem;
   }
 
