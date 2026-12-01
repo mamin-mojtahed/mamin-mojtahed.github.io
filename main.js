@@ -387,6 +387,7 @@ function renderTabs(currentPage) {
 	}
 
 	tabsRoot.addEventListener("mouseleave", clearHoverState);
+	window.addEventListener("scroll", clearHoverState, { passive: true });
 	tabsRoot.addEventListener("focusout", (event) => {
 		if (!tabsRoot.contains(event.relatedTarget)) clearHoverState();
 	});
