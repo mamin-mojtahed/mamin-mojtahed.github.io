@@ -5,9 +5,9 @@
       "title": "Ctrl+Alt+Lyrics",
       "subtitle": "All-in-one full-stack karaoke player",
       "images": [
-        { "src": "/portfolio/files/CtrlAltLyrics-banner.svg", "alt": "Ctrl+Alt+Lyrics project interface" },
-        { "src": "/portfolio/files/Ctrlaltlyrics-demo-tabs-sidebyside.webp", "alt": "Ctrl+Alt+Lyrics project interface" },
-        { "src": "/portfolio/files/Ctrlaltlyrics-demo-edit-popup.webp", "alt": "Ctrl+Alt+Lyrics editing interface" }
+        { "src": "/portfolio/files/CtrlAltLyrics-banner.svg", "caption": "Ctrl+Alt+Lyrics Logo" },
+        { "src": "/portfolio/files/Ctrlaltlyrics-demo-tabs-sidebyside.webp", "caption": "Dashboard (left) and display (right) tabs side by side" },
+        { "src": "/portfolio/files/Ctrlaltlyrics-demo-edit-popup.webp", "caption": "Song's component editor for data, stems, and lyrics" }
       ],
       "bullets": [
         "Made a local full-stack application with Node.js and Python that fetches and processes songs in the backend while providing display and music controls on the frontend.",
@@ -166,7 +166,7 @@
       "title": "Tutoring",
       "subtitle": "Langauge Learning (Persian & English), Math, and Computational Thinking",
       "images": [
-        { "src": "/expertise/files/MAmin_Cartoonish.webp", "alt": "Tutoring project illustration" },
+        { "src": "/expertise/files/MAmin_Cartoonish.webp", "caption": "Me drawn by a 12 y/o student" },
         { "src": "/expertise/files/MAmin_tutoring.webp", "alt": "Tutoring session" },
         { "src": "/expertise/files/UWCLEC_and_Renison.webp", "alt": "UWCLEC and Renison tutoring" }
       ],
@@ -199,7 +199,7 @@
       "subtitle": "Memes, Parodies, and Impersonations",
       "images": [
         { "src": "/expertise/files/JBP-parody.webp", "alt": "Comedy project parody" },
-        { "src": "/expertise/files/SubwayTakes-parody.webp", "alt": "SubwayTakes parody" },
+        { "src": "/expertise/files/SubwayTakes-parody.webp", "caption": "iON Takes: a parody of SubwayTakes (PSYCH350 Political Campaign project)" },
         { "src": "/expertise/files/FINE130-final-artwork.webp", "alt": "FINE130 final comedy artwork" }
       ],
       "bullets": [

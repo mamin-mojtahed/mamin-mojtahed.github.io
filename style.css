@@ -119,7 +119,7 @@ main#page-section .projects-container > .project:first-child .project-controls {
   color: #c45912;
   background: antiquewhite;
   cursor: pointer;
-  transition: color 0.2s, background-color 0.2s, transform 0.2s;
+  transition: color 0.2s, background-color 0.2s, transform 0.2s, top 0.25s ease, opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .project-control:hover,
@@ -207,7 +207,6 @@ body.lightbox-open {
   align-items: center;
   justify-items: center;
   justify-content: center;
-  padding: 3rem;
   outline: none;
   background: rgba(38, 24, 12, 0.88);
   opacity: 0;
@@ -217,9 +216,11 @@ body.lightbox-open {
 
 .lightbox-caption {
   position: absolute;
+  top: 1.5rem;
   left: 50%;
+  z-index: 2;
   width: max-content;
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100vw - 10rem);
   display: flex;
   align-items: baseline;
   gap: 0.65rem;
@@ -227,6 +228,7 @@ body.lightbox-open {
   white-space: nowrap;
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
   transform: translateX(-50%);
+  transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .lightbox-title {
@@ -244,6 +246,34 @@ body.lightbox-open {
   font-size: 0.95rem;
 }
 
+.lightbox-photo-caption {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  color: antiquewhite;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.lightbox-photo-caption[hidden] {
+  display: none;
+}
+
+.project-lightbox.text-hidden .lightbox-caption,
+.project-lightbox.text-hidden .lightbox-photo-caption,
+.project-lightbox.text-hidden .lightbox-control:not(.lightbox-text-toggle) {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .project-lightbox.is-open {
   opacity: 1;
   pointer-events: auto;
@@ -254,10 +284,12 @@ body.lightbox-open {
   position: absolute;
   top: 50%;
   left: 50%;
+  z-index: 0;
   display: block;
   width: auto;
   height: auto;
   aspect-ratio: 16 / 9;
+  transition: width 0.25s ease, height 0.25s ease, top 0.25s ease;
   max-width: none;
   max-height: none;
   object-fit: contain;
@@ -272,7 +304,7 @@ body.lightbox-open {
 }
 
 .lightbox-control {
-  z-index: 1;
+  z-index: 2;
   width: 3rem;
   height: 3rem;
   position: absolute;
@@ -293,12 +325,28 @@ body.lightbox-open {
   right: 1.25rem;
 }
 
-.lightbox-previous {
+.lightbox-text-toggle {
+  top: 1.5rem;
   left: 1.25rem;
 }
 
+.lightbox-previous {
+  top: 50%;
+  left: 1.25rem;
+  transform: translateY(-50%);
+}
+
 .lightbox-next {
+  top: 50%;
   right: 1.25rem;
+  transform: translateY(-50%);
+}
+
+.lightbox-previous:hover,
+.lightbox-previous:focus-visible,
+.lightbox-next:hover,
+.lightbox-next:focus-visible {
+  transform: translateY(-50%) scale(1.08);
 }
 
 .lightbox-control[hidden] {
@@ -603,10 +651,6 @@ footer p {
     transform: translateX(-50%);
   }
 
-  .project-lightbox {
-    padding: 3rem 0.5rem;
-  }
-
   .lightbox-image {
     width: auto;
     height: auto;
@@ -622,6 +666,10 @@ footer p {
 
   .lightbox-close {
     right: 0.5rem;
+  }
+
+  .lightbox-text-toggle {
+    left: 0.5rem;
   }
 
   body[data-page="network"] div#grid {

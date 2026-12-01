@@ -103,6 +103,9 @@ function setupProjectImageViewer() {
 	overlay.setAttribute("aria-label", "Expanded project image");
 	overlay.setAttribute("tabindex", "-1");
 	overlay.innerHTML = `
+		<button class="lightbox-control lightbox-text-toggle" type="button" aria-label="Hide media text" aria-pressed="false" aria-controls="lightbox-caption lightbox-photo-caption">
+			<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+		</button>
 		<button class="lightbox-control lightbox-close" type="button" aria-label="Close expanded image">
 			<i class="fa-solid fa-compress" aria-hidden="true"></i>
 		</button>
@@ -111,10 +114,11 @@ function setupProjectImageViewer() {
 		</button>
 		<img class="lightbox-image" alt="">
 		<video class="lightbox-video" autoplay muted loop playsinline hidden></video>
-		<div class="lightbox-caption" aria-live="polite">
+		<div class="lightbox-caption" id="lightbox-caption" aria-live="polite">
 			<strong class="lightbox-title"></strong>
 			<span class="lightbox-counter"></span>
 		</div>
+		<p class="lightbox-photo-caption" id="lightbox-photo-caption" hidden></p>
 		<button class="lightbox-control lightbox-next" type="button" aria-label="Next project image">
 			<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
 		</button>
@@ -124,22 +128,29 @@ function setupProjectImageViewer() {
 	const lightboxImage = overlay.querySelector(".lightbox-image");
 	const lightboxVideo = overlay.querySelector(".lightbox-video");
 	const lightboxCaption = overlay.querySelector(".lightbox-caption");
+	const lightboxPhotoCaption = overlay.querySelector(".lightbox-photo-caption");
 	const lightboxTitle = overlay.querySelector(".lightbox-title");
 	const lightboxCounter = overlay.querySelector(".lightbox-counter");
+	const textToggleButton = overlay.querySelector(".lightbox-text-toggle");
+	const textToggleIcon = textToggleButton.querySelector("i");
 	const closeButton = overlay.querySelector(".lightbox-close");
 	const previousButton = overlay.querySelector(".lightbox-previous");
 	const nextButton = overlay.querySelector(".lightbox-next");
 	let activeProject = null;
 	let activeIndex = 0;
 	let lastFocusedElement = null;
+	let textHidden = false;
 
 	const fitLightboxMedia = () => {
 		const media = lightboxVideo.hidden ? lightboxImage : lightboxVideo;
 		const mediaWidth = media === lightboxVideo ? lightboxVideo.videoWidth : lightboxImage.naturalWidth;
 		if (!mediaWidth) return;
-		const isMobile = window.matchMedia("(max-width: 760px)").matches;
-		const availableWidth = window.innerWidth - (isMobile ? 5 : 6) * 16;
-		const availableHeight = window.innerHeight - (isMobile ? 7 : 6) * 16;
+		const availableWidth = Math.max(1, window.innerWidth - (textHidden ? 0 : 32));
+		const topInset = textHidden ? 0 : lightboxCaption.offsetHeight + 40;
+		const photoCaptionLineHeight = Number.parseFloat(getComputedStyle(lightboxPhotoCaption).lineHeight) || 24;
+		const photoCaptionHeight = Math.max(lightboxPhotoCaption.offsetHeight, photoCaptionLineHeight);
+		const bottomInset = textHidden ? 0 : photoCaptionHeight + 40;
+		const availableHeight = Math.max(1, window.innerHeight - topInset - bottomInset);
 		const thumbnailRatio = 16 / 9;
 		const scale = Math.min(
 			availableWidth / mediaWidth,
@@ -147,8 +158,10 @@ function setupProjectImageViewer() {
 		);
 		media.style.width = `${mediaWidth * scale}px`;
 		media.style.height = `${(mediaWidth / thumbnailRatio) * scale}px`;
-		const mediaBox = media.getBoundingClientRect();
-		lightboxCaption.style.top = `${mediaBox.bottom - lightboxCaption.offsetHeight - 20}px`;
+		const mediaCenter = window.innerHeight / 2;
+		media.style.top = `${mediaCenter}px`;
+		previousButton.style.top = `${mediaCenter}px`;
+		nextButton.style.top = `${mediaCenter}px`;
 	};
 	lightboxImage.addEventListener("load", fitLightboxMedia);
 	lightboxVideo.addEventListener("loadedmetadata", fitLightboxMedia);
@@ -188,6 +201,8 @@ function setupProjectImageViewer() {
 		copyThumbnailPresentation(image);
 		lightboxTitle.textContent = activeProject.querySelector(".project-copy .title")?.textContent || "";
 		lightboxCounter.textContent = `(${activeIndex + 1}/${images.length})`;
+		lightboxPhotoCaption.textContent = image.dataset.caption || "";
+		lightboxPhotoCaption.hidden = !lightboxPhotoCaption.textContent;
 		fitLightboxMedia();
 		previousButton.hidden = images.length < 2;
 		nextButton.hidden = images.length < 2;
@@ -278,6 +293,16 @@ function setupProjectImageViewer() {
 	});
 
 	closeButton.addEventListener("click", close);
+	textToggleButton.addEventListener("click", () => {
+		textHidden = overlay.classList.toggle("text-hidden");
+		textToggleButton.setAttribute("aria-pressed", String(textHidden));
+		textToggleButton.setAttribute("aria-label", textHidden ? "Show media text" : "Hide media text");
+		textToggleIcon.classList.toggle("fa-eye", textHidden);
+		textToggleIcon.classList.toggle("fa-eye-slash", !textHidden);
+		lightboxCaption.setAttribute("aria-hidden", String(textHidden));
+		lightboxPhotoCaption.setAttribute("aria-hidden", String(textHidden));
+		fitLightboxMedia();
+	});
 	previousButton.addEventListener("click", () => showImage(activeIndex - 1));
 	nextButton.addEventListener("click", () => showImage(activeIndex + 1));
 	overlay.addEventListener("click", (event) => {

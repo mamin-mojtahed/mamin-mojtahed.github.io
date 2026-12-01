@@ -3,12 +3,12 @@
     {% for image in project.images %}
       {% set thumbClass = "project-thumb project-thumb-" + (["top", "middle", "bottom"][loop.index0] or "middle") + (" is-white-background" if image.whiteBackground else "") + (" img-fill" if image.fill else "") %}
       {% if image.video %}
-        <video class="{{ thumbClass }}" autoplay muted loop playsinline>
+        <video class="{{ thumbClass }}" data-caption="{{ image.caption or '' }}" autoplay muted loop playsinline>
           <source src="{{ image.src }}" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       {% else %}
-        <img class="{{ thumbClass }}" src="{{ image.src }}" alt="{{ image.alt }}" />
+        <img class="{{ thumbClass }}" src="{{ image.src }}" alt="{{ image.caption or image.alt }}" data-caption="{{ image.caption or '' }}" />
       {% endif %}
     {% endfor %}
   </div>
